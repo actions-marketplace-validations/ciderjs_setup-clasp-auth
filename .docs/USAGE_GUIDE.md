@@ -125,7 +125,7 @@ jobs:
       # clasp-auth Action で .clasprc.json と .clasp.json を復元
       # ワークフロー終了後に post アクションで自動削除される
       - name: Setup clasp auth
-        uses: ciderjs/clasp-auth@v0.3.0
+        uses: ciderjs/setup-clasp-auth@v0.3.0
         with:
           clasprc_json: ${{ secrets.CLASPRC_JSON }}
           clasp_json: ${{ secrets.CLASP_JSON }}   # optional
@@ -140,11 +140,13 @@ jobs:
 Action の処理フロー:
 
 **main アクション（ジョブ開始時）**:
+
 1. `CLASPRC_JSON` をデコードして `~/.clasprc.json` に書き出し（パーミッション `0600`）
 2. `CLASP_JSON` が指定されていれば `$GITHUB_WORKSPACE/.clasp.json` に書き出し（パーミッション `0600`）
 3. 各ファイルパスを state に保存
 
 **post アクション（ジョブ終了時）**:
+
 1. state から各ファイルパスを取得し、ファイルが存在すれば削除
 
 > [!NOTE]
@@ -190,7 +192,7 @@ jobs:
           node-version: 20
 
       - name: Setup clasp auth
-        uses: ciderjs/clasp-auth@v0.3.0
+        uses: ciderjs/setup-clasp-auth@v0.3.0
         with:
           clasprc_json: ${{ secrets.CLASPRC_JSON }}
           clasp_json: ${{ secrets.CLASP_JSON }}
@@ -360,7 +362,7 @@ interface ClaspProjectConfig {
 ### 主要な関数
 
 | 関数 | 説明 | 引数 | 戻り値 |
-|------|------|------|--------|
+| ------ | ------ | ------ | -------- |
 | `checkRepoAccess(repo)` | リポジトリの存在確認と push 権限チェック | `repo: string` (`owner/repo` 形式) | `{ exists: boolean; canPush: boolean; error?: string }` |
 | `validateRepoAccess(repo)` | `checkRepoAccess` のラッパー。失敗時にエラーメッセージを出力 | `repo: string` | `boolean` |
 | `uploadSecrets(repo, options?)` | `~/.clasprc.json` と `.clasp.json` を GitHub Secrets にアップロード | `repo: string`, `options?: { projectDir?: string }` | `void` |
@@ -371,7 +373,7 @@ interface ClaspProjectConfig {
 ### ユーティリティ関数
 
 | 関数 | 説明 |
-|------|------|
+| ------ | ------ |
 | `getClasprcPath()` | OS に応じた `~/.clasprc.json` のパスを返す。Windows では `USERPROFILE`、Linux/macOS では `HOME` 環境変数を使用 |
 | `getClaspJsonPath(projectDir?)` | 指定ディレクトリ（デフォルト: cwd）の `.clasp.json` のパスを返す |
 | `encodeToBase64(content)` | UTF-8 文字列を Base64 エンコード |
@@ -466,13 +468,13 @@ gh auth login
 
 1. **Secret が未登録**: `clasp-auth list owner/repo` で確認
 2. **トークンの有効期限切れ**: `clasp login` → `clasp-auth upload` でローテーション
-3. **Action のバージョン不一致**: `uses: ciderjs/clasp-auth@v0.3.0` のように固定バージョンを指定
+3. **Action のバージョン不一致**: `uses: ciderjs/setup-clasp-auth@v0.3.0` のように固定バージョンを指定
 4. **入力名の誤り**: v0.3.0 以降は `json` ではなく `clasprc_json` を使用
 
 ### ⚠️ セキュリティに関する注意事項
 
 | 注意点 | 推奨対策 |
-|--------|----------|
+| -------- | ---------- |
 | `.clasprc.json` には OAuth トークンが含まれる | **プライベートリポジトリ** での利用を推奨 |
 | CI ログにトークンが露出するリスク | Workflow で `.clasprc.json` の内容を `echo` や `cat` しない |
 | 認証情報の共有範囲 | `permissions` を明示的に最小限に設定する |

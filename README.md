@@ -130,10 +130,10 @@ Workflow 内で Secret をファイルに復元し、`clasp` が利用できる�
            node-version: 20
 
 +      - name: Setup clasp auth
-+        uses: ciderjs/clasp-auth@v0.3.0
++        uses: ciderjs/setup-clasp-auth@v0.4.0
 +        with:
 +          clasprc_json: ${{ secrets.CLASPRC_JSON }}
-+          clasp_json: ${{ secrets.CLASP_JSON }}   # optional
++          clasp_json: ${{ secrets.CLASP_JSON }}
 
        - name: Install clasp
          run: npm install -g @google/clasp
